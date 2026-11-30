@@ -1,0 +1,143 @@
+\documentclass[9pt,letterpaper]{extarticle}
+\usepackage[top=2.55cm,bottom=0.85cm,left=1.35cm,right=1.35cm]{geometry}
+\usepackage{estilo_gai}
+\setlength{\gaibandh}{2cm}
+\usepackage{pgfplots}\pgfplotsset{compat=1.16}
+
+% --- Cabecera: igual que estilo_gai pero con más aire antes de la línea "Equipo" ---
+\newlength{\gaiequipogap}\setlength{\gaiequipogap}{8pt}% era 3.5pt
+\renewcommand{\gaiheader}[4]{%
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[band] (current page.north west) rectangle ([yshift=-\gaibandh]current page.north east);
+  \fill[pri]  (current page.north west) rectangle ([yshift=-0.2cm]current page.north east);
+  \draw[pri!35,line width=0.5pt] ([yshift=-\gaibandh]current page.north west) -- ([yshift=-\gaibandh]current page.north east);
+  \node[anchor=north west,text width=14.2cm,align=left,inner sep=0pt]
+     at ([xshift=1.35cm,yshift=-0.45cm]current page.north west)
+     {{\bfseries\fontsize{7.4}{8.4}\selectfont\color{pri}UNIVERSIDAD DE CONCEPCIÓN\hspace{0.5em}$\cdot$\hspace{0.5em}\gaicurso}\\[3pt]
+      {\bfseries\fontsize{12.4}{14}\selectfont\color{black!88}#1}\\[\gaiequipogap]
+      {\fontsize{7.8}{9}\selectfont\color{black!60}Equipo: #2}};
+  \node[anchor=north east,draw=pri,fill=white,text=pri,rounded corners=2pt,line width=0.6pt,
+        inner xsep=6pt,inner ysep=3.5pt,align=center,font=\bfseries\fontsize{7.6}{9}\selectfont]
+     at ([xshift=-1.35cm,yshift=-0.5cm]current page.north east)
+     {#3\\[-1pt]{\fontsize{6.8}{8}\selectfont\mdseries #4}};
+\end{tikzpicture}}
+
+\begin{document}
+\gaiheader{Fine-tuning (LoRA) del Navegante sobre Qwen2.5-1.5B-Instruct\\[1pt]{\fontsize{8.6}{9.6}\selectfont\mdseries Sistema multiagente en grilla 9$\times$9: Navegante (FT) $\cdot$ Crítico-Corrector $\cdot$ Árbitro}}
+  {Catalina Alcayaga, Elizabeth Echeverría, Josefa Giusti, Cristóbal Opazo\hspace{0.5em}$\cdot$\hspace{0.5em}Grupo 2}
+  {Deliverable 4}{30 de noviembre de 2026}
+\gaifooter{Deliverable 4}
+
+% ---------------- Figura 1 ----------------
+\vspace{-16pt}
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{8}{9}\selectfont,
+  box/.style={draw,rounded corners=2pt,minimum height=0.9cm,align=center,inner sep=2pt,line width=0.6pt},
+  base/.style={box,fill=slatet,draw=slate!70},
+  tool/.style={box,fill=white,draw=slate,dashed},
+  ag/.style={box,fill=sky,draw=acc,line width=0.9pt},
+  ftag/.style={box,fill=wart,draw=warc,line width=1.3pt},
+  stopn/.style={box,fill=white,draw=pri,line width=1.0pt},
+  arr/.style={-{Stealth[length=4pt]},line width=0.6pt,color=pri!85},
+  rej/.style={-{Stealth[length=4pt]},line width=0.8pt,color=badc},
+  okk/.style={-{Stealth[length=4pt]},line width=0.8pt,color=okc},
+  lb/.style={font=\fontsize{7}{8}\selectfont,fill=white,inner sep=0.8pt,align=center}]
+ \node[base,minimum width=2.4cm] (ent) at (1.2,3.0) {Laberinto 9$\times$9\\[-1pt]{\scriptsize posición $\cdot$ meta}};
+ \node[tool,minimum width=2.4cm] (obs) at (5.0,3.0) {\textbf{observar()}\\[-1pt]{\scriptsize 4 vecinos y valor}};
+ \node[ftag,minimum width=3.4cm] (nav) at (9.5,3.0) {\textbf{\color{warc!90!black}Navegante [LoRA FT]}\\[-1pt]{\scriptsize $k=3$, $T=0{,}7$ $\cdot$ \texttt{r=16}}};
+ \node[ag,minimum width=3.8cm] (cri) at (15.3,3.0) {\textbf{Crítico-Corrector [Base]}\\[-1pt]{\scriptsize APRUEBO $\cdot$ CORRIJO $\cdot$ RECH.}};
+ \node[ag,minimum width=2.9cm] (arb) at (20.6,3.0) {\textbf{Árbitro [Base]}\\[-1pt]{\scriptsize ELIJO: movimiento}};
+ \node[tool,minimum width=5.0cm] (val) at (15.3,4.8) {\textbf{validar()}\\[-1pt]{\scriptsize muro $\cdot$ borde $\cdot$ adyacencia $\cdot$ nombre = celda}};
+ \node[tool,minimum width=2.8cm] (mov) at (17.0,0.5) {\textbf{mover()}\\[-1pt]{\scriptsize único que avanza}};
+ \node[tool,minimum width=2.8cm] (mem) at (9.5,0.5) {\textbf{memoria()}\\[-1pt]{\scriptsize visitadas $\cdot$ ruta}};
+ \node[stopn,minimum width=2.8cm] (fn) at (21.5,0.5) {\textbf{Fin}\\[-1pt]{\scriptsize meta, 81 pasos o 4 rondas vacías}};
+ \draw[arr] (ent) -- node[lb,above=1pt]{mapa} (obs);
+ \draw[arr] (obs) -- node[lb,above=1pt]{vecinos} (nav);
+ \draw[arr] (nav) -- node[lb,above=1pt]{3 candidatos} (cri);
+ \draw[arr] (cri) -- node[lb,above=1pt]{$\geq$2 válidos} (arb);
+ \draw[arr] ([xshift=-0.7cm]cri.north) -- node[lb,left=1pt]{candidato} ([xshift=-0.7cm]val.south);
+ \draw[arr] ([xshift=0.7cm]val.south) -- node[lb,right=1pt]{hechos} ([xshift=0.7cm]cri.north);
+ \draw[okk] ([xshift=0.9cm]cri.south) -- ++(0,-0.55) -| ([xshift=-0.6cm]mov.north);
+ \node[lb,text=okc!60!black] at (16.5,1.62) {1 válido};
+ \draw[okk] (arb.south) -- ++(0,-0.55) -| ([xshift=0.6cm]mov.north);
+ \node[lb,text=okc!60!black] at (19.8,1.62) {ELIJO};
+ \draw[rej] ([xshift=-0.9cm]cri.south) -- ++(0,-0.55) -| ([xshift=0.6cm]nav.south);
+ \node[lb,text=badx] at (13.0,1.62) {0 válidos: reintento con hecho corregido};
+ \draw[arr] (mov.west) -- node[lb,above=1pt]{paso confirmado} (mem.east);
+ \draw[arr] ([xshift=-0.6cm]mem.north) -- node[lb,left=1pt]{visitadas} ([xshift=-0.6cm]nav.south);
+ \draw[arr] (mov.east) -- (fn.west);
+\end{tikzpicture}}\\[2pt]
+{\fontsize{7.2}{8.4}\selectfont\textbf{\color{pri}Figura 1.} Arquitectura D4: solo el \textbf{\color{warc!90!black}Navegante} lleva adaptador LoRA (\code{qwen2.5-1.5b-navegante-lora@5be90db8}); Crítico y Árbitro conservan \code{Qwen2.5-1.5B-Instruct@989aa798} sin ajustar.}
+\end{center}
+\vspace{-2pt}
+
+\fontsize{8.9}{10.3}\selectfont
+\begin{multicols}{2}
+\raggedcolumns
+
+\section{Continuidad y elección del agente}
+Misma tarea (grillas $9\times9$), 20 laberintos de evaluación, verificador \code{evaluar\_ruta} y modelo base \code{Qwen/Qwen2.5-1.5B-Instruct} desde D1--D3. En el D3, el sistema completo quedó en \num{2/20} éxitos porque el \textbf{Navegante} concentraba el fallo de origen: solo \num{31,7\%} de propuestas válidas (\num{435/1374}), \num{45,8\%} (\num{629}) con desajuste \code{nombre$\neq$coordenada} (\num{442} con coordenada no vecina) y \num{22,4\%} (\num{308}) hacia muro/borde (\num{264} hacia la meta), causando que \num{18/20} corridas terminaran por rondas vacías. Ni \emph{few-shot}, \code{observar()}, \emph{self-consistency} ($k=3$) ni reintentos con hechos corrigieron el patrón de generación; en cambio, el Crítico coincidía con \code{validar()} en \num{79\%} y el Árbitro resolvía empates. Por ello se aplica \emph{fine-tuning} \textbf{solo al Navegante} y se mantienen Crítico y Árbitro base.
+
+\section{Datos de entrenamiento y separación}
+Pares \code{(prompt v1 del Navegante $\to$ jugada óptima BFS)} generados por programa (sin LLM externo) sobre laberintos nuevos: \num{4.000} train (286 mapas, semillas 100000--100285), \num{400} val (31 mapas, semillas 200000--200030) y \num{400} prueba (28 mapas, semillas 300000--300027). En train: \num{64,2\%} desvíos (2567), \num{25,1\%} ruta óptima (1004) y \num{10,7\%} reintentos (429); \num{62,0\%} con meta bloqueada y \num{93,0\%} con vecinas visitadas. Verificación automática: \num{100\%} (\code{parse\_navegante + validar() = APRUEBO} y jugada óptima BFS). Separación verificada por hash: \num{0} coincidencias con los 20 laberintos de evaluación (id 0 D1 + semillas 2027--2045) ni entre splits. Revisión manual (\code{muestra\_revision.md}, 50 ejemplos al azar, semilla 7): \textbf{[50/50]} correctos.
+
+\section{Entrenamiento LoRA y curvas de loss}
+SFT con LoRA (\code{r=16}, \code{lora\_alpha=32}, \code{dropout=0,05}, \code{lr=2e-4} coseno, 1 época, 250 pasos, batch $2\times$ acum.\ 8 = 16, \code{fp16} base + \code{fp32} adapter, \emph{loss} solo sobre la respuesta) en \textbf{Google Colab Tesla T4} (14,6 GB VRAM total, 12,4 GB pico; \num{7.027,6\,s} $\approx$ \num{117,1\,min}; \num{18,46M} de \num{1,56B} params = \num{1,18\%}). El \emph{validation loss} bajó de \textbf{\num{0,1188}} (paso 0) a \textbf{\num{0,0116}} (paso 250; \emph{train loss} final \num{0,0119}).
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.97\columnwidth,height=4.3cm,font=\fontsize{6.8}{8}\selectfont,
+  xlabel={paso de optimización},ylabel={loss (solo respuesta)},xmin=-8,xmax=258,ymode=log,ymin=0.0075,ymax=0.15,
+  xtick={0,50,...,250},ytick={0.01,0.1},
+  grid=major,grid style={slate!20},axis line style={slate},
+  every axis label/.append style={color=pri},
+  legend style={at={(0.97,0.95)},anchor=north east,draw=slate!30},
+  xlabel style={yshift=2pt},ylabel style={yshift=-2pt}]
+\addplot[acc,line width=0.9pt] coordinates {(5,0.09185)(10,0.03827)(15,0.02095)(20,0.01511)(25,0.01909)(30,0.01598)(35,0.01784)(40,0.01504)(45,0.01723)(50,0.01656)(55,0.01874)(60,0.00945)(65,0.01545)(70,0.01306)(75,0.02250)(80,0.01926)(85,0.01696)(90,0.01606)(95,0.01134)(100,0.01229)(105,0.01796)(110,0.01694)(115,0.01191)(120,0.01084)(125,0.01399)(130,0.01598)(135,0.01122)(140,0.00846)(145,0.01132)(150,0.01283)(155,0.01378)(160,0.01491)(165,0.01369)(170,0.01067)(175,0.01029)(180,0.01082)(185,0.00901)(190,0.00997)(195,0.00860)(200,0.01104)(205,0.01464)(210,0.01434)(215,0.01293)(220,0.01037)(225,0.01371)(230,0.01227)(235,0.00830)(240,0.01290)(245,0.01361)(250,0.01186)};
+\addlegendentry{entrenamiento}
+\addplot[badc,line width=1.1pt,mark=*,mark size=1.2pt] coordinates {(0,0.11879)(25,0.01849)(50,0.01541)(75,0.01416)(100,0.01766)(125,0.01328)(150,0.01342)(175,0.01229)(200,0.01205)(225,0.01172)(250,0.01164)};
+\addlegendentry{validación}
+\end{axis}
+\end{tikzpicture}\\[1pt]
+\vspace{-2pt}
+{\fontsize{7.2}{8.4}\selectfont\textbf{\color{pri}Figura 2.} Curvas de \emph{loss} en \num{250} pasos (caída inicial de \num{0,1188} a \num{0,0185} en 25 pasos; final \num{0,0116}).}
+\end{center}
+
+\columnbreak
+
+\section{Resultados (control y 4 sistemas, $N=20$)}
+\begin{center}
+\setlength{\tabcolsep}{1.9pt}\renewcommand{\arraystretch}{1.1}
+{\fontsize{7.2}{8.4}\selectfont
+\arrayrulecolor{pri}
+\begin{tabular}{@{}lccccc r@{}}
+\toprule
+\rowcolor{pri}\thc{Sistema / Método} & \thc{Éxito} & \thc{Tasa} & \thc{IC 95\%} & \thc{Estr.} & \thc{$p^\dagger$} & \thc{t (s)}\\
+\midrule
+Control: Aleatorio & 5/20 & 0,25 & 11,2--46,9 & 0,25 & 0,375 & --\\
+S1: Baseline (D1/D2) & \textcolor{badx}{\textbf{0/20}} & 0,00 & 0,0--16,1 & 0,00 & 0,500 & 36,8\\
+S2: Agente D2 & 2/20 & 0,10 & 2,8--30,1 & 0,00 & 1,000 & 28,8\\
+S3: Completo D3 (base) & 2/20 & 0,10 & 2,8--30,1 & 0,05 & -- & 139,6\\
+\rowcolor{wart}\textbf{\color{warc!90!black}S4: ft\_navegante (D4)} & \textbf{\color{okc!70!black}17/20} & \textbf{\color{okc!70!black}0,85} & \textbf{64,0--94,8} & \textbf{\color{okc!70!black}0,85} & \textbf{$<$0,001} & \textbf{167,8}\\
+\bottomrule
+\end{tabular}}\\[2pt]
+{\fontsize{7}{8.2}\selectfont IC 95\% Wilson. Estr.: tasa estricta. $^\dagger$McNemar pareado vs D3 completo (15 gana D4, 0 pierde). Pasos sobre óptimo en éxitos: 2,006 (D4) vs 1,100 (D3).}
+\end{center}
+\vspace{-3pt}
+\begin{itemize}
+  \item \textbf{\color{okc!70!black}Salto de éxito:} sube de \num{2/20} (10\%) a \num{17/20} (85\%), superando al D3 y al control aleatorio (5/20, 25\%); los 3 fallos son por \code{limite\_pasos} (81 pasos), 0 por propuestas inválidas.
+  \item \textbf{Rol aislado ($N=400$, \code{prueba.jsonl}):} propuestas válidas suben de 58,2\% (base) a \num{100,0\%} (ajustado; McNemar \mbox{$p = 1{,}07\times 10^{-50}$}), óptimas de 42,5\% a \num{87,0\%} (\mbox{$p = 1{,}42\times 10^{-40}$}), y \code{nombre$\neq$coordenada} de 94 a \num{0}.
+  \item \textbf{Calidad en trazas (20 laberintos):} propuestas válidas pasan de 31,7\% (435/1374) a \num{97,9\%} (2038/2082); \code{nombre$\neq$coordenada} cae de 45,8\% (629) a \num{0,4\%} (8) y muro/borde de 22,4\% (308) a \num{1,6\%} (33). Promedio 92,55 llamadas/laberinto y 167,8 s.
+\end{itemize}
+
+\section{Caso de fallo residual: laberinto 3}
+\begin{callout}{bad}
+\textbf{\color{badx}Agota los 81 pasos (\code{limite\_pasos}) visitando solo 8 celdas distintas.} Queda atrapado en bucle local alrededor de un callejón sin salida, revisitando \texttt{(7,8)} 37 veces y \texttt{(6,8)} 32 veces (\texttt{(8,8)} 6 veces). \textbf{Causa:} aunque el Navegante FT genera movimientos válidos con alta precisión local, la política paso a paso sin planificación global ni penalización fuerte por ciclos cortos reingresa a celdas ya visitadas en zonas cerradas. Traza guardada en \code{traces/caso\_fallo\_ft\_navegante.jsonl}.
+\end{callout}
+
+\section{Modelos, repositorio y demo}
+Hugging Face (público): \href{https://huggingface.co/elizabethecheverria/qwen2.5-1.5b-navegante-lora/tree/5be90db80d1e4b17eb024baa1c7ef3632ad9c08b}{\code{elizabethecheverria/qwen2.5-1.5b-navegante-lora@5be90db8}}. Repo y trazas: \href{https://github.com/Cata-X/GenIA}{\code{github.com/Cata-X/GenIA}}. Video ($\leq 3\,$min): \href{https://drive.google.com/file/d/17pYlZLzKokHicvLj3bjcHCi0xbHl3cB-/view?usp=sharing}{\colorbox{wart}{\texttt{\color{warc}[VER VIDEO]}}}.
+
+\end{multicols}
+\end{document}
