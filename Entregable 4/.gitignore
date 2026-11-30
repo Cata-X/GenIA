@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+# el dataset se regenera de forma identica con: python -m src.build_dataset
+data/ft/train.jsonl
+data/ft/val.jsonl
+# salidas de entrenamiento (el adapter va a Hugging Face)
+outputs/
