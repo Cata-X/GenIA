@@ -1,0 +1,3 @@
+sistema,propuestas,válida y óptima,% válida y óptima,"válida, no acerca","% válida, no acerca",muro/borde,% muro/borde,nombre≠coordenada,% nombre≠coordenada,ilegible,% ilegible,% válidas,muro hacia la meta,coord no vecina
+D3 completo (Navegante base),1374,274,19.9,161,11.7,308,22.4,629,45.8,2,0.1,31.7,264,442
+D4 ft_navegante (ajustado),2082,1382,66.4,656,31.5,33,1.6,8,0.4,3,0.1,97.9,19,4

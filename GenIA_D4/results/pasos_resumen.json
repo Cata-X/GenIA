@@ -1,0 +1,13 @@
+{
+  "n": 400,
+  "mcnemar_validas": {
+    "solo_base": 0,
+    "solo_ajustado": 167,
+    "p": 1.0691058840368783e-50
+  },
+  "mcnemar_optimas": {
+    "solo_base": 15,
+    "solo_ajustado": 193,
+    "p": 1.417295333011195e-40
+  }
+}
