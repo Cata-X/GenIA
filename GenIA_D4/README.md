@@ -144,7 +144,7 @@ results/ traces/         resultados_d4.csv, resumen.csv, calidad_navegante.csv, 
 
 ## 8. Checklist
 
-- [ ] Dataset generado y `muestra_revision.csv` revisada a mano (resultado: __/50)
+- [x] Dataset generado y `muestra_revision.csv` revisada a mano (resultado: 50/50 correctos; 10 eligen una celda ya visitada y en todos el retroceso es correcto). Verificación adicional: las 4 000 etiquetas de `train.jsonl` se comprobaron con un BFS independiente, 0 errores
 - [ ] Entrenamiento en T4: `curvas_loss.png`, `entrenamiento_info.json`
 - [ ] Adapter público en Hugging Face y `hf.json` con el commit
 - [ ] `evaluar_pasos` (400 estados) y `ft_navegante` en los 20 laberintos con el adapter **cargado desde HF**
