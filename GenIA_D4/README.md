@@ -8,8 +8,8 @@ con LoRA los pesos del Navegante**; el Crítico y el Árbitro siguen con el mode
 | | |
 |---|---|
 | Modelo base | `Qwen/Qwen2.5-1.5B-Instruct` @ `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` (el mismo desde el D2) |
-| Adapter publicado | `https://huggingface.co/USUARIO/qwen2.5-1.5b-navegante-lora` — commit en `entrenamiento/hf.json` ← **completar** |
-| Video | ← **completar** |
+| Adapter publicado | [`elizabethecheverria/qwen2.5-1.5b-navegante-lora`](https://huggingface.co/elizabethecheverria/qwen2.5-1.5b-navegante-lora) — commit [`5be90db8`](https://huggingface.co/elizabethecheverria/qwen2.5-1.5b-navegante-lora/tree/5be90db80d1e4b17eb024baa1c7ef3632ad9c08b) (`entrenamiento/hf.json`) |
+| Video | [Ver video](https://drive.google.com/file/d/17pYlZLzKokHicvLj3bjcHCi0xbHl3cB-/view?usp=sharing) |
 | Cuaderno | `notebooks/Entregable4_GenAI.ipynb` (Colab, GPU T4) |
 
 ## 1. Por qué el Navegante, y por qué fine-tuning
@@ -100,8 +100,8 @@ pip install -r requirements.txt
 python -m pytest -q tests                                   # sin GPU: 56 pruebas
 python -m src.datos_ft                                      # data/ft/ (determinista)
 python -m src.entrenar                                      # entrenamiento/ (GPU)
-python -m src.publicar_hf --repo USUARIO/qwen2.5-1.5b-navegante-lora
-REPO=USUARIO/qwen2.5-1.5b-navegante-lora; REV=$(python -c "import json;print(json.load(open('entrenamiento/hf.json'))['revision'])")
+python -m src.publicar_hf --repo elizabethecheverria/qwen2.5-1.5b-navegante-lora
+REPO=elizabethecheverria/qwen2.5-1.5b-navegante-lora; REV=$(python -c "import json;print(json.load(open('entrenamiento/hf.json'))['revision'])")
 python -m src.evaluar_pasos --adapter $REPO --adapter-revision $REV --n 400
 python -m src.evaluate --importar-d3 ../GenIA_D3/results/resultados_d3.csv --adapter $REPO --adapter-revision $REV
 python -m src.analisis --caso-fallo
