@@ -10,6 +10,7 @@ con LoRA los pesos del Navegante**; el Crítico y el Árbitro siguen con el mode
 | Modelo base | `Qwen/Qwen2.5-1.5B-Instruct` @ `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` (el mismo desde el D2) |
 | Adapter publicado | [`elizabethecheverria/qwen2.5-1.5b-navegante-lora`](https://huggingface.co/elizabethecheverria/qwen2.5-1.5b-navegante-lora) — commit [`5be90db8`](https://huggingface.co/elizabethecheverria/qwen2.5-1.5b-navegante-lora/tree/5be90db80d1e4b17eb024baa1c7ef3632ad9c08b) (`entrenamiento/hf.json`) |
 | Video | [Ver video](https://drive.google.com/file/d/17pYlZLzKokHicvLj3bjcHCi0xbHl3cB-/view?usp=sharing) |
+| Informe | [`Informe/Entregable_4.pdf`](Informe/Entregable_4.pdf) |
 | Cuaderno | `notebooks/Entregable4_GenAI.ipynb` (Colab, GPU T4) |
 
 ## 1. Por qué el Navegante, y por qué fine-tuning
@@ -145,10 +146,10 @@ results/ traces/         resultados_d4.csv, resumen.csv, calidad_navegante.csv, 
 ## 8. Checklist
 
 - [x] Dataset generado y `muestra_revision.csv` revisada a mano (resultado: 50/50 correctos; 10 eligen una celda ya visitada y en todos el retroceso es correcto). Verificación adicional: las 4 000 etiquetas de `train.jsonl` se comprobaron con un BFS independiente, 0 errores
-- [ ] Entrenamiento en T4: `curvas_loss.png`, `entrenamiento_info.json`
-- [ ] Adapter público en Hugging Face y `hf.json` con el commit
-- [ ] `evaluar_pasos` (400 estados) y `ft_navegante` en los 20 laberintos con el adapter **cargado desde HF**
-- [ ] `resumen.csv`, `calidad_navegante.csv`, caso de fallo en `traces/`
-- [ ] Video ≤ 3 min con `src.demo` (base y ajustado sobre la misma entrada)
-- [ ] PDF de 1 página: grafo con el Navegante marcado, datos, configuración + curvas, tabla control + 4 sistemas
-- [ ] Push al repo; links de GitHub, Hugging Face y video abiertos sin iniciar sesión
+- [x] Entrenamiento en T4: `curvas_loss.png`, `entrenamiento_info.json`
+- [x] Adapter público en Hugging Face y `hf.json` con el commit
+- [x] `evaluar_pasos` (400 estados) y `ft_navegante` en los 20 laberintos con el adapter **cargado desde HF**
+- [x] `resumen.csv`, `calidad_navegante.csv`, caso de fallo en `traces/`
+- [x] Video ≤ 3 min con `src.demo` (base y ajustado sobre la misma entrada)
+- [x] PDF de 1 página: grafo con el Navegante marcado, datos, configuración + curvas, tabla control + 4 sistemas
+- [x] Push al repo; links de GitHub, Hugging Face y video abiertos sin iniciar sesión
